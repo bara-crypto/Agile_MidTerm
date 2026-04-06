@@ -1,0 +1,36 @@
+# 1. THE DEPLOYMENT
+# This creates the pods running your Java application
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-app-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-app
+  template:
+    metadata:
+      labels:
+        app: java-app
+    spec:
+      containers:
+      - name: java-app-container
+        image: sanjaydocker2005/app-java:latest
+        ports:
+        - containerPort: 8080
+---
+# 2. THE SERVICE
+# This exposes your application to the network
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-app-service
+spec:
+  type: LoadBalancer  # Exposes the service onto an external IP (localhost on Docker Desktop)
+  selector:
+    app: java-app     # This MUST match the label in the Deployment above
+  ports:
+    - protocol: TCP
+      port: 80        # The port the Service listens on (External)
+      targetPort: 8080 # The port your Java app is running on (Internal)
